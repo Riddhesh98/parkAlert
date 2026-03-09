@@ -17,7 +17,17 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    
-});
+    //gurdian
+    guardianName: {
+        type: String,
+        required: true,
+    },
+  
+    guardianPhone: {
+        type: String,
+        required: true,
+    },
+
+},{timestamps : true});
 
 const User = mongoose.model("User", userSchema);

@@ -7,7 +7,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 // Register user
 export const register = async (req, res) => {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone, guardianName, guardianPhone } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -24,6 +24,8 @@ export const register = async (req, res) => {
       email,
       password: hashedPassword,
       phone,
+      guardianName,
+      guardianPhone
     });
 
     await newUser.save();
@@ -39,6 +41,8 @@ export const register = async (req, res) => {
         name: newUser.name,
         email: newUser.email,
         phone: newUser.phone,
+        guardianName: newUser.guardianName,
+        guardianPhone: newUser.guardianPhone
       },
     });
   } catch (error) {
