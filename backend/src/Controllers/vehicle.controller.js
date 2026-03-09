@@ -1,4 +1,4 @@
-import User from "../Models/user.model.js"; 
+import User from "../Models/user.model.js";
 import Vehicle from "../Models/vehicle.model.js";
 
 export const registerVehicle = async (req, res) => {
@@ -30,11 +30,14 @@ export const registerVehicle = async (req, res) => {
 
     await newVehicle.save();
 
-    // Store the QR payload (frontend can render it to an image and download).
+    // Store the QR payload including owner details
     const qrPayload = JSON.stringify({
-      vehicleId: newVehicle._id,
-      vehicleNumber: newVehicle.vehicleNumber,
-      vehicleType: newVehicle.vehicleType,
+      vehicleId: newVehicle._id.toString(),
+      name: user.name,
+      phone: user.phone,
+      email: user.email,
+      guardianName: user.guardianName,
+      guardianPhone: user.guardianPhone
     });
 
     newVehicle.qrCode = qrPayload;
@@ -61,7 +64,9 @@ export const getMyVehicles = async (req, res) => {
     const userId = req.user?.userId;
     if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
-    const vehicles = await Vehicle.find({ owner: userId }).sort({ createdAt: -1 });
+    const vehicles = await Vehicle.find({ owner: userId })
+      .populate("owner", "name email phone guardianName guardianPhone")
+      .sort({ createdAt: -1 });
     res.status(200).json({
       vehicles: vehicles.map((v) => ({
         id: v._id,
@@ -70,6 +75,7 @@ export const getMyVehicles = async (req, res) => {
         vehicleModel: v.vehicleModel,
         vehicleColor: v.vehicleColor,
         qrCode: v.qrCode,
+        owner: v.owner,
         createdAt: v.createdAt,
       })),
     });
@@ -94,24 +100,29 @@ export const updateVehicle = async (req, res) => {
     if (vehicleModel) vehicle.vehicleModel = vehicleModel;
     if (vehicleColor) vehicle.vehicleColor = vehicleColor;
 
-    // Refresh QR payload since it can contain vehicleNumber/type.
-    vehicle.qrCode = JSON.stringify({
-      vehicleId: vehicle._id,
-      vehicleNumber: vehicle.vehicleNumber,
-      vehicleType: vehicle.vehicleType,
+    const populatedVehicle = await Vehicle.findById(id).populate("owner", "name email phone guardianName guardianPhone");
+
+    // Refresh QR payload
+    populatedVehicle.qrCode = JSON.stringify({
+      vehicleId: populatedVehicle._id.toString(),
+      name: populatedVehicle.owner?.name,
+      phone: populatedVehicle.owner?.phone,
+      email: populatedVehicle.owner?.email,
+      guardianName: populatedVehicle.owner?.guardianName,
+      guardianPhone: populatedVehicle.owner?.guardianPhone
     });
 
-    await vehicle.save();
+    await populatedVehicle.save();
 
     res.status(200).json({
       message: "Vehicle updated successfully",
       vehicle: {
-        id: vehicle._id,
-        vehicleNumber: vehicle.vehicleNumber,
-        vehicleType: vehicle.vehicleType,
-        vehicleModel: vehicle.vehicleModel,
-        vehicleColor: vehicle.vehicleColor,
-        qrCode: vehicle.qrCode,
+        id: populatedVehicle._id,
+        vehicleNumber: populatedVehicle.vehicleNumber,
+        vehicleType: populatedVehicle.vehicleType,
+        vehicleModel: populatedVehicle.vehicleModel,
+        vehicleColor: populatedVehicle.vehicleColor,
+        qrCode: populatedVehicle.qrCode,
       },
     });
   } catch (error) {

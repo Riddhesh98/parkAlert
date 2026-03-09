@@ -82,15 +82,20 @@ export default function MyVehiclesDashboard() {
 
     setQrLoadingId(id)
     try {
-      const payloadString =
-        typeof vehicle.qrCode === 'string' && vehicle.qrCode.trim()
-          ? vehicle.qrCode
-          : JSON.stringify({
-              vehicleId: vehicle.id,
-              vehicleNumber: vehicle.vehicleNumber,
-              vehicleType: vehicle.vehicleType,
-            })
+      if (vehicle.qrCode && typeof vehicle.qrCode === 'string' && vehicle.qrCode.startsWith('data:image')) {
+        setQrMap((prev) => ({ ...prev, [id]: vehicle.qrCode }))
+        return vehicle.qrCode
+      }
 
+      // If generating on frontend as fallback, try to include available details
+      const payloadObj = {
+        vehicleId: vehicle.id,
+        name: vehicle.owner?.name || '',
+        phone: vehicle.owner?.phone || '',
+        email: vehicle.owner?.email || ''
+      }
+      const payloadString = JSON.stringify(payloadObj)
+      
       const dataUrl = await QRCode.toDataURL(payloadString, {
         width: 420,
         margin: 2,

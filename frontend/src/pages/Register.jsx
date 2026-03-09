@@ -48,7 +48,7 @@ export default function Register() {
 
       const data = await apiRegister(payload)
       if (data?.token) setToken(data.token)
-      navigate('/add-vehicle')
+      navigate('/')
     } catch (err) {
       setError(err?.message || 'Registration failed')
     } finally {

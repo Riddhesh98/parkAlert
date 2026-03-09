@@ -1,8 +1,19 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getToken, clearToken } from '../lib/auth'
 
 export default function Landing() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+
+  useEffect(() => {
+    setIsLoggedIn(!!getToken())
+  }, [])
+
+  const handleLogout = () => {
+    clearToken()
+    setIsLoggedIn(false)
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -35,18 +46,37 @@ export default function Landing() {
 
             {/* Desktop Buttons */}
             <div className="hidden md:flex items-center space-x-4">
-              <Link
-                to="/login"
-                className="px-4 py-2 text-blue-600 font-medium hover:text-blue-700 transition-colors"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-              >
-                Register
-              </Link>
+              {isLoggedIn ? (
+                <>
+                  <Link
+                    to="/dashboard"
+                    className="px-4 py-2 text-blue-600 font-medium hover:text-blue-700 transition-colors"
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="px-6 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="px-4 py-2 text-blue-600 font-medium hover:text-blue-700 transition-colors"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -80,18 +110,37 @@ export default function Landing() {
                   Contact
                 </a>
                 <div className="flex flex-col space-y-2 pt-2">
-                  <Link
-                    to="/login"
-                    className="px-4 py-2 text-blue-600 font-medium hover:text-blue-700 transition-colors text-left"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors text-left"
-                  >
-                    Register
-                  </Link>
+                  {isLoggedIn ? (
+                    <>
+                      <Link
+                        to="/dashboard"
+                        className="px-4 py-2 text-blue-600 font-medium hover:text-blue-700 transition-colors text-left"
+                      >
+                        Dashboard
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors text-left"
+                      >
+                        Logout
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/login"
+                        className="px-4 py-2 text-blue-600 font-medium hover:text-blue-700 transition-colors text-left"
+                      >
+                        Login
+                      </Link>
+                      <Link
+                        to="/register"
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors text-left"
+                      >
+                        Register
+                      </Link>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -110,13 +159,13 @@ export default function Landing() {
               <p className="text-xl text-gray-600 mb-8">Scan the QR code on a vehicle and instantly notify the owner.</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
                 <Link
-                  to="/register"
+                  to="/add-vehicle"
                   className="text-center px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all transform hover:scale-105 shadow-lg"
                 >
                   Register Your Vehicle
                 </Link>
                 <Link
-                  to="/login"
+                  to="/scan"
                   className="text-center px-8 py-3 bg-white text-blue-600 border-2 border-blue-600 rounded-lg font-semibold hover:bg-blue-50 transition-all transform hover:scale-105"
                 >
                   Report a Parked Car

@@ -13,7 +13,7 @@ export function clearToken() {
 }
 
 export function getApiBaseUrl() {
-  return import.meta.env.VITE_API_URL || 'http://localhost:5000'
+  return import.meta.env.VITE_API_URL || 'http://localhost:8000'
 }
 
 async function parseJsonSafe(res) {
@@ -30,6 +30,7 @@ export async function apiRegister(payload) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    credentials: 'omit', // or 'include' if setting cookies, but token auth usually works with omit or default
   })
   const data = await parseJsonSafe(res)
   if (!res.ok) throw new Error(data?.message || 'Registration failed')
@@ -107,4 +108,29 @@ export async function apiDeleteVehicle(vehicleId) {
   return data
 }
 
+export async function apiGenerateQR(vehicleId) {
+  const token = getToken()
+  if (!token) throw new Error('Please login first.')
+
+  const res = await fetch(`${getApiBaseUrl()}/api/qr/generate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ vehicleId }),
+  })
+  const data = await parseJsonSafe(res)
+  if (!res.ok) throw new Error(data?.message || 'Failed to generate QR')
+  return data
+}
+
+export async function apiScanQR(vehicleId) {
+  const res = await fetch(`${getApiBaseUrl()}/api/qr/scan/${vehicleId}`, {
+    method: 'GET'
+  })
+  const data = await parseJsonSafe(res)
+  if (!res.ok) throw new Error(data?.message || 'Failed to scan vehicle QR')
+  return data
+}
 
