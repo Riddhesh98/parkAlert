@@ -1,7 +1,7 @@
 import User from "../Models/user.model.js"; 
 import Vehicle from "../Models/vehicle.model.js";
 
-const registerVehicle = async (req, res) => {
+export const registerVehicle = async (req, res) => {
     const userId = req.user.userId;
 
     const user = await User.findById(userId);
