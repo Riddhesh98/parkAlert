@@ -11,8 +11,10 @@ app.use(cors());
 app.use(express.json());
 
 import userRoutes from "./src/Routes/user.routes.js";
+import vehicleRoutes from "./src/Routes/vehicle.routes.js";
 
 app.use("/api/users", userRoutes);
+app.use("/api/vehicles", vehicleRoutes);
 
 
 

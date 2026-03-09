@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
 
- export const userMiddleware = (req, res, next) => {
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
+
+export const userMiddleware = (req, res, next) => {
   const token = req.header("Authorization")?.replace("Bearer ", "");
   
   if (!token) {

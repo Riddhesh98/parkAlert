@@ -15,9 +15,18 @@ const vehicleSchema = new mongoose.Schema({
        type : String,
        required : true
    },
-   qrCode : {
+   vehicleModel : {
        type : String,
        required : true
+   },
+   vehicleColor : {
+       type : String,
+       required : true
+   },
+   
+   qrCode : {
+       type : String,
+       default: ""
    },
 
 
@@ -26,3 +35,5 @@ const vehicleSchema = new mongoose.Schema({
 
 
 const Vehicle = mongoose.model("Vehicle", vehicleSchema);
+
+export default Vehicle;

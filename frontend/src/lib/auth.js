@@ -47,4 +47,64 @@ export async function apiLogin(payload) {
   return data
 }
 
+export async function apiAddVehicle(payload) {
+  const token = getToken()
+  if (!token) throw new Error('Please login first.')
+
+  const res = await fetch(`${getApiBaseUrl()}/api/vehicles/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  })
+  const data = await parseJsonSafe(res)
+  if (!res.ok) throw new Error(data?.message || 'Failed to add vehicle')
+  return data
+}
+
+export async function apiGetMyVehicles() {
+  const token = getToken()
+  if (!token) throw new Error('Please login first.')
+
+  const res = await fetch(`${getApiBaseUrl()}/api/vehicles/my`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const data = await parseJsonSafe(res)
+  if (!res.ok) throw new Error(data?.message || 'Failed to fetch vehicles')
+  return data
+}
+
+export async function apiUpdateVehicle(vehicleId, payload) {
+  const token = getToken()
+  if (!token) throw new Error('Please login first.')
+
+  const res = await fetch(`${getApiBaseUrl()}/api/vehicles/${vehicleId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  })
+  const data = await parseJsonSafe(res)
+  if (!res.ok) throw new Error(data?.message || 'Failed to update vehicle')
+  return data
+}
+
+export async function apiDeleteVehicle(vehicleId) {
+  const token = getToken()
+  if (!token) throw new Error('Please login first.')
+
+  const res = await fetch(`${getApiBaseUrl()}/api/vehicles/${vehicleId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const data = await parseJsonSafe(res)
+  if (!res.ok) throw new Error(data?.message || 'Failed to delete vehicle')
+  return data
+}
+
 
