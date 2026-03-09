@@ -15,6 +15,15 @@ const vehicleSchema = new mongoose.Schema({
        type : String,
        required : true
    },
+   vehicleModel : {
+       type : String,
+       required : true
+   },
+   vehicleColor : {
+       type : String,
+       required : true
+   },
+   
    qrCode : {
        type : String,
        required : true
